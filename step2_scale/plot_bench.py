@@ -1,5 +1,5 @@
 """
-Plots and table for the benchmark of the existing pipeline (results/step2_scale/bench_gn/):
+Plots and table for the benchmark of the existing pipeline (step2_scale/old_results/bench_gn/):
 
   bench_gn_scaling.png      time per phase, total time, memory at phase boundaries, peak memory,
                             iterations and time per iteration vs number of poses
@@ -23,7 +23,7 @@ import numpy as np  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-DIR = REPO / "results" / "step2_scale" / "bench_gn"
+DIR = REPO / "step2_scale" / "old_results" / "bench_gn"
 KINDS = ["sphere", "torus", "cube"]
 COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}
 MARKERS = {"sphere": "o", "torus": "s", "cube": "^"}

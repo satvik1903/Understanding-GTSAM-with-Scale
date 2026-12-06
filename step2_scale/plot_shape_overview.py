@@ -1,11 +1,13 @@
 """
 One overview image per shape (Step 2, approach 1), for presentations:
 
-  results/step2_scale/init/overview_<shape>.png
+  results/2_chordal_init/overview_<shape>.png
       row 1  dataset growing: ground truth at every target size (one common scale, so the
              growth in physical size is visible)
-      row 2  odometry guess at every size (each panel at its own scale: the drift is large)
-      row 3  chordal initialization (the SAVED start every optimizer uses), own scale
+      row 2  odometry guess at every size, at one common scale for the row (the largest drift,
+             far bigger than the true shapes, so this row has its own scale)
+      row 3  chordal initialization (the SAVED start every optimizer uses), same common
+             scale as row 1, so it grows from small to big like the dataset
       below  table for this shape: sizes, objective per residual / rotation error / position
              RMSE of both guesses, chordal initialization time and memory
 
@@ -30,7 +32,7 @@ from init_one import init_path, load_init  # noqa: E402
 from run_one import errors  # noqa: E402
 from synthetic import TARGET_SIZES, make_synthetic  # noqa: E402
 
-DIR = REPO / "results" / "step2_scale" / "init"
+DIR = REPO / "results" / "2_chordal_init"
 TRUTH, ODOM, CHORDAL = "#008000", "#ff0000", "#0000ff"      # paper Fig. 1 colours
 SHAPE_COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}
 BAD = "#d03030"
@@ -73,6 +75,9 @@ def overview(kind: str) -> Path:
     graphs = [make_synthetic(kind, t, seed=0) for t in sizes]
     big = pos(graphs[-1][1], graphs[-1][0].n_poses)
     common = ((big.max(axis=0) + big.min(axis=0)) / 2, (big.max(axis=0) - big.min(axis=0)) / 2)
+    odo = [pos(ds.initial, ds.n_poses) for ds, _ in graphs]          # odometry row: one scale,
+    ohalf = np.max([(o.max(axis=0) - o.min(axis=0)) / 2 for o in odo], axis=0)  # the largest drift
+    ocommon = (np.zeros(3), np.full(3, ohalf.max()))
     table = []
     for c, (t, (ds, truth)) in enumerate(zip(sizes, graphs)):
         nf = ds.graph.size()
@@ -81,7 +86,7 @@ def overview(kind: str) -> Path:
         ax.set_title(f"n = {ds.n_poses:,}\nm = {ds.n_edges:,}", fontsize=10)
 
         ax = fig.add_subplot(gs[1, c], projection="3d")
-        draw(ax, pos(ds.initial, ds.n_poses), ODOM)
+        draw(ax, odo[c], ODOM, ocommon)
         o_obj = ds.graph.error(ds.initial) / nf
         o_pe, o_re = errors(ds.initial, truth, ds.n_poses)
         ax.set_title(f"obj./res. {o_obj:,.0f}\nrot. err {o_re:.0f}°", fontsize=9.5, color=ODOM)
@@ -91,7 +96,7 @@ def overview(kind: str) -> Path:
         f = init_path(kind, t)
         if run.get("status") == "ok" and f.exists():
             ch = load_init(f)
-            draw(ax, pos(ch, ds.n_poses), CHORDAL)
+            draw(ax, pos(ch, ds.n_poses), CHORDAL, common)
             c_obj = ds.graph.error(ch) / nf
             c_pe, c_re = errors(ch, truth, ds.n_poses)
             ax.set_title(f"obj./res. {c_obj:.2f}\nrot. err {c_re:.1f}°", fontsize=9.5,
@@ -135,12 +140,12 @@ def overview(kind: str) -> Path:
             cell.set_text_props(color=BAD, fontweight="bold")
     fig.suptitle(f"{kind}: the dataset growing, the odometry guess and the chordal "
                  "initialization at every size\n"
-                 "top row at one common scale (the largest graph) · odometry and chordal rows "
-                 "each at their own scale · obj./res. = GTSAM error / (m + 1); "
+                 "dataset and chordal rows at one common scale (the largest graph), so the growth is "
+                 "visible · odometry row at its own common scale (the largest drift, much bigger than the shapes) · obj./res. = GTSAM error / (m + 1); "
                  "errors vs ground truth", fontsize=14, y=0.995,
                  color="#191919")
-    fig.text(0.075, 0.965, kind, fontsize=18, fontweight="bold", color=SHAPE_COLORS[kind],
-             ha="left")
+    fig.text(0.005, 0.93, kind, fontsize=20, fontweight="bold", color=SHAPE_COLORS[kind],
+             ha="left", va="top")
     out = DIR / f"overview_{kind}.png"
     fig.savefig(out, dpi=120, bbox_inches="tight")
     plt.close(fig)

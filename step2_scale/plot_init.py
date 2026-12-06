@@ -1,10 +1,10 @@
 """
-Plot the chordal-initialization stage of Step 2, approach 1 (results/step2_scale/init/init.csv):
+Plot the chordal-initialization stage of Step 2, approach 1 (results/2_chordal_init/init.csv):
 
-  results/step2_scale/init/approach1_init.png
+  results/2_chordal_init/approach1_init.png
       runtime, memory and objective per residual of gtsam.InitializePose3 vs number of poses,
       plus the accuracy of the start; killed runs (out of memory / timeout) are marked.
-  results/step2_scale/init/approach1_init_table.md
+  results/2_chordal_init/approach1_init_table.md
 
 Usage: python step2_scale/plot_init.py
 """
@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-DIR = REPO / "results" / "step2_scale" / "init"
+DIR = REPO / "results" / "2_chordal_init"
 COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}
 MARKERS = {"sphere": "o", "torus": "s", "cube": "^"}
 BAD = "#d03030"

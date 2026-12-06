@@ -86,7 +86,7 @@ def main() -> int:
     else:
         full = load_dataset(args.dataset)
         ds = drop_loop_closures(full, args.drop, args.seed)
-        ref_file = REPO / "results" / "step1_reproduce" / f"best_{args.dataset}.g2o"
+        ref_file = REPO / "step1_reproduce" / "results" / f"best_{args.dataset}.g2o"
         _, ref = gtsam.readG2o(str(ref_file), True)
         ref_name = "full-graph solution (Step 1)"
     mem_graph = peak_rss_mb()

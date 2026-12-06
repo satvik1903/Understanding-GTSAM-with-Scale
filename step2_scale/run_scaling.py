@@ -32,7 +32,7 @@ sys.path.insert(0, str(REPO / "shared"))
 from synthetic import DEFAULT_SIZES  # noqa: E402
 
 WORKER = REPO / "step2_scale" / "run_one.py"
-OUT = REPO / "results" / "step2_scale"
+OUT = REPO / "step2_scale" / "old_results"
 
 
 def run(args: list[str]) -> dict:

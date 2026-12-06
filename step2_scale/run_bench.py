@@ -6,8 +6,8 @@ Every instance (sphere, torus, cube x target sizes 500 ... 64000) runs in its ow
 the memory / time watchdog (step2_scale/watchdog.py). A killed run is recorded with its status
 ("out of memory", "timeout"); larger sizes of the same shape are then recorded as "skipped".
 
-  results/step2_scale/bench_gn/bench.csv          one row per instance
-  results/step2_scale/bench_gn/histories/*.json   objective vs time, every iteration
+  step2_scale/old_results/bench_gn/bench.csv          one row per instance
+  step2_scale/old_results/bench_gn/histories/*.json   objective vs time, every iteration
 
 Usage:
   python step2_scale/run_bench.py
@@ -27,7 +27,7 @@ from synthetic import TARGET_SIZES  # noqa: E402
 from watchdog import run_watched  # noqa: E402
 
 WORKER = REPO / "step2_scale" / "bench_one.py"
-OUT = REPO / "results" / "step2_scale" / "bench_gn"
+OUT = REPO / "step2_scale" / "old_results" / "bench_gn"
 PHASES = ["start", "after_construction", "after_initialization", "after_optimization"]
 FIELDS = (["kind", "target_n", "seed", "status", "termination", "n_poses", "n_edges",
            "n_loop_closures", "n_factors", "deg_min", "deg_mean", "deg_median", "deg_max",

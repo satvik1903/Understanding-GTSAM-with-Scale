@@ -2,8 +2,8 @@
 Step 2, approach 1 — chordal initialization for every instance (sphere, torus, cube x target
 sizes 500 ... 64000), each in its own process under a memory / time watchdog.
 
-  results/step2_scale/init/<kind>_n<target>_s<seed>_chordal.npz   initialized poses
-  results/step2_scale/init/init.csv                                one row per instance
+  results/2_chordal_init/<kind>_n<target>_s<seed>_chordal.npz   initialized poses
+  results/2_chordal_init/init.csv                                one row per instance
 
 A run whose resident memory passes --mem-limit-gb (default 18 of this machine's 24 GB) or whose
 time passes --timeout-min is killed and recorded with status "out of memory" / "timeout"; the
@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPO / "shared"))
 from synthetic import TARGET_SIZES  # noqa: E402
 
 WORKER = REPO / "step2_scale" / "init_one.py"
-OUT = REPO / "results" / "step2_scale" / "init"
+OUT = REPO / "results" / "2_chordal_init"
 FIELDS = ["kind", "target_n", "seed", "status", "n_poses", "n_edges", "n_loop_closures",
           "n_factors", "t_init_s", "wall_s", "mem_graph_mb", "mem_peak_mb", "mem_init_extra_mb",
           "watchdog_max_rss_mb", "init_cost", "init_cost_per_residual",

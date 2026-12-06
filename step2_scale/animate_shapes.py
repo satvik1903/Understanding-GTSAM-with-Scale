@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "shared"))
 from synthetic import make_synthetic  # noqa: E402
 
-OUT = REPO / "results" / "step2_scale"
+OUT = REPO / "results" / "1_datasets"
 TRAJ, LOOP = "#1a1a1a", "#257de0"
 
 

@@ -23,7 +23,7 @@ import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-RES = REPO / "results" / "step2_scale"
+RES = REPO / "step2_scale" / "old_results"
 PAPER_NAMES = {"sphere": "sphere-a", "torus": "torus", "grid": "cube"}
 COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}   # approach 1
 COLORS2 = {"sphere": "#257de0", "torus": "#f47230", "grid": "#00b894"}  # approach 2 (same order)

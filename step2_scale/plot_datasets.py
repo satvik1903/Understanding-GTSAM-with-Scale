@@ -35,7 +35,7 @@ from preprocess import load_dataset  # noqa: E402
 from run_one import drop_loop_closures  # noqa: E402
 from synthetic import TARGET_SIZES, make_synthetic  # noqa: E402
 
-OUT = REPO / "results" / "step2_scale"
+OUT = REPO / "results" / "1_datasets"
 PAPER_NAMES = {"sphere": "sphere-a", "torus": "torus", "grid": "cube"}
 TRAJ, KEPT, REMOVED, TEXT = "#1a1a1a", "#257de0", "#e00000", "#191919"
 PASS_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
@@ -105,7 +105,7 @@ def approach2(drops=(0.0, 0.15, 0.25, 0.5, 0.75), seed: int = 0) -> Path:
                           right=0.995, top=0.9, bottom=0.01)
     for r_i, name in enumerate(datasets):
         full = load_dataset(name)
-        _, ref = gtsam.readG2o(str(REPO / "results" / "step1_reproduce" / f"best_{name}.g2o"),
+        _, ref = gtsam.readG2o(str(REPO / "step1_reproduce" / "results" / f"best_{name}.g2o"),
                                True)
         p = positions(ref, full.n_poses)
         all_loops = [(i, j) for i, j in full.edges if abs(j - i) != 1]
@@ -126,7 +126,8 @@ def approach2(drops=(0.0, 0.15, 0.25, 0.5, 0.75), seed: int = 0) -> Path:
                  "(random, seed 0; drawn on the full-graph solution)\n"
                  "dark: trajectory · blue: loop closures kept · red: loop closures removed",
                  fontsize=13, y=0.985)
-    out = OUT / "approach2_datasets.png"
+    out = REPO / "step2_scale" / "approach2" / "approach2_datasets.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     plt.close(fig)
     return out

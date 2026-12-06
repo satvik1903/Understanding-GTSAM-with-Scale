@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPO / "step2_scale"))
 from run_one import errors, peak_rss_mb  # noqa: E402
 from synthetic import make_synthetic  # noqa: E402
 
-INIT_DIR = REPO / "results" / "step2_scale" / "init"
+INIT_DIR = REPO / "results" / "2_chordal_init" / "starts"
 
 
 def init_path(kind: str, target_n: int, seed: int = 0) -> Path:

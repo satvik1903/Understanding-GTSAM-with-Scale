@@ -14,7 +14,7 @@ starts from the SAVED poses, so every method compared later starts identically.
 Every Gauss-Newton iteration is recorded through GTSAM's iterationHook (time, objective), and
 the termination reason is decided with GTSAM's own checkConvergence rule.
 
-Writes results/step2_scale/bench_gn/histories/<kind>_n<target>_s<seed>.json and prints one JSON
+Writes step2_scale/old_results/bench_gn/histories/<kind>_n<target>_s<seed>.json and prints one JSON
 line. Normally called by step2_scale/run_bench.py.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ sys.path.insert(0, str(REPO / "step2_scale"))
 from init_one import init_path, load_init  # noqa: E402
 from synthetic import make_synthetic  # noqa: E402
 
-OUT = REPO / "results" / "step2_scale" / "bench_gn"
+OUT = REPO / "step2_scale" / "old_results" / "bench_gn"
 _PROC = psutil.Process()
 
 

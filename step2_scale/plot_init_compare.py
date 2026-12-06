@@ -1,11 +1,11 @@
 """
 What the starting guesses look like (paper Fig. 1 style), Step 2 approach 1:
 
-  results/step2_scale/init/init_compare.png        rows = sphere, torus, cube (one size);
+  results/2_chordal_init/init_compare.png        rows = sphere, torus, cube (one size);
                                                    columns = odometry guess, chordal start
                                                    (the SAVED start used by every optimizer),
                                                    ground truth
-  results/step2_scale/init/init_compare_table.png  objective per residual, rotation error and
+  results/2_chordal_init/init_compare_table.png  objective per residual, rotation error and
   (+ .csv)                                         position RMSE of each guess, for the same graphs
 
 Usage: python step2_scale/plot_init_compare.py [--n 4000]
@@ -29,7 +29,7 @@ from init_one import init_path, load_init  # noqa: E402
 from run_one import errors  # noqa: E402
 from synthetic import make_synthetic  # noqa: E402
 
-DIR = REPO / "results" / "step2_scale" / "init"
+DIR = REPO / "results" / "2_chordal_init"
 # same colours as the Step 1 figure (paper Fig. 1): odometry red, initialization blue, truth green
 GUESSES = [("odometry guess", "#ff0000"), ("chordal start", "#0000ff"), ("ground truth", "#008000")]
 SHAPE_COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}

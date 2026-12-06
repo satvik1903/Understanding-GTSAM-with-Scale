@@ -1,5 +1,5 @@
 """
-Analysis of the solver comparison (results/step2_scale/solvers/runs.csv).
+Analysis of the solver comparison (results/4_solver_comparison/runs.csv).
 
 Shared accuracy target (per instance = shape, size, seed):
     f_ref    = the lowest final objective reached by ANY configuration on that instance
@@ -33,8 +33,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-DIR = REPO / "results" / "step2_scale" / "solvers"
-INIT_CSV = REPO / "results" / "step2_scale" / "init" / "init.csv"
+DIR = REPO / "results" / "4_solver_comparison"
+INIT_CSV = REPO / "results" / "2_chordal_init" / "init.csv"
+ANALYSIS = REPO / "results" / "5_analysis"     # figures; tables stay in DIR
 KINDS = ["sphere", "torus", "cube"]
 # colour = nonlinear optimizer, line style / marker = linear solver
 STYLE = {"GN-direct": ("#257de0", "-", "o"), "LM-direct": ("#f47230", "-", "s"),
@@ -252,7 +253,8 @@ def shape_figure(kind, rows, summary, tau, itimes) -> Path | None:
                  f"{nruns} runs, each in its own process · colour = nonlinear optimizer "
                  "(GN blue, LM orange) · solid = direct Cholesky (COLAMD), dashed = PCG "
                  "(block-Jacobi)", fontsize=13)
-    out = DIR / f"solvers_{kind}.png"
+    ANALYSIS.mkdir(parents=True, exist_ok=True)
+    out = ANALYSIS / f"solvers_{kind}.png"
     fig.savefig(out, dpi=115)
     plt.close(fig)
     return out
@@ -306,11 +308,100 @@ def shape_table(kind, summary) -> Path | None:
     return out
 
 
+SHAPE_COLORS = {"sphere": "#257de0", "torus": "#f47230", "cube": "#00b894"}
+
+
+def fit_exponent(n, y):
+    n, y = np.asarray(n, float), np.asarray(y, float)
+    ok = np.isfinite(n) & np.isfinite(y) & (y > 0)
+    return float(np.polyfit(np.log(n[ok]), np.log(y[ok]), 1)[0]) if ok.sum() >= 2 else np.nan
+
+
+def overview(summary, itimes):
+    """Cross-shape figure + growth-exponent table (5_analysis)."""
+    ANALYSIS.mkdir(parents=True, exist_ok=True)
+    fig, axs = plt.subplots(2, 3, figsize=(19, 11))
+    ax = dict(zip(["time", "speed", "mem", "inner", "init", "gap"], axs.ravel()))
+    rows = []
+    for kind in KINDS:
+        c = SHAPE_COLORS[kind]
+        d = [s for s in summary if s["kind"] == kind and s["config"] == "GN-direct" and s["ok"]]
+        p = [s for s in summary if s["kind"] == kind and s["config"] == "GN-pcg" and s["ok"]]
+        if not d or not p:
+            continue
+        nd, np_ = [s["n_poses"] for s in d], [s["n_poses"] for s in p]
+        ax["time"].plot(nd, [s["t_opt_s"] for s in d], color=c, marker="o", lw=2, label=f"{kind} direct")
+        ax["time"].plot(np_, [s["t_opt_s"] for s in p], color=c, marker="^", lw=2, ls="--", label=f"{kind} PCG")
+        common = [(a, b) for a in d for b in p if a["target_n"] == b["target_n"]]
+        ax["speed"].plot([a["n_poses"] for a, _ in common], [a["t_opt_s"] / b["t_opt_s"] for a, b in common],
+                         color=c, marker="o", lw=2, label=kind)
+        ax["mem"].plot(nd, [s["peak_process_mb"] / 1024 for s in d], color=c, marker="o", lw=2, label=f"{kind} direct")
+        ax["mem"].plot(np_, [s["peak_process_mb"] / 1024 for s in p], color=c, marker="^", lw=2, ls="--", label=f"{kind} PCG")
+        ax["inner"].plot(np_, [s["inner_pcg_total"] for s in p], color=c, marker="^", lw=2, ls="--", label=kind)
+        it = sorted(v for (k, _), v in itimes.items() if k == kind)
+        ax["init"].plot([q[0] for q in it], [q[1] for q in it], color=c, marker="D", lw=2, label=kind)
+        ax["gap"].plot(np_, [max(s["rel_gap"], 1e-16) for s in p], color=c, marker="^", lw=2, ls="--", label=f"{kind} PCG")
+        ax["gap"].plot(nd, [max(s["rel_gap"], 1e-16) for s in d], color=c, marker="o", lw=2, label=f"{kind} direct")
+        rows.append({"shape": kind, "largest n": f"{d[-1]['n_poses']:,.0f}",
+                     "chordal init time": f"n^{fit_exponent([q[0] for q in it], [q[1] for q in it]):.2f}",
+                     "GN-direct time": f"n^{fit_exponent(nd, [s['t_opt_s'] for s in d]):.2f}",
+                     "GN-PCG time": f"n^{fit_exponent(np_, [s['t_opt_s'] for s in p]):.2f}",
+                     "GN-direct peak memory": f"n^{fit_exponent(nd, [s['peak_process_mb'] for s in d]):.2f}",
+                     "GN-PCG peak memory": f"n^{fit_exponent(np_, [s['peak_process_mb'] for s in p]):.2f}",
+                     "inner PCG iterations": f"n^{fit_exponent(np_, [s['inner_pcg_total'] for s in p]):.2f}",
+                     "nonlinear iterations": ", ".join(sorted({f"{s['iterations']:.0f}" for s in d + p})),
+                     "speed-up at largest n": f"{common[-1][0]['t_opt_s'] / common[-1][1]['t_opt_s']:.1f}x"})
+    ax["gap"].axhline(1e-4, color=BAD, ls="--", lw=1, label="target τ = 1e-4")
+    titles = {"time": ("Gauss-Newton optimization time: direct (solid) vs PCG (dashed)", "seconds"),
+              "speed": ("speed-up of PCG = direct time / PCG time (GN)", "×"),
+              "mem": ("peak process memory: direct vs PCG (GN)", "GB"),
+              "inner": ("inner PCG iterations (total over all linear solves)", "iterations"),
+              "init": ("chordal initialization time", "seconds"),
+              "gap": ("final relative gap to f_ref (≤ τ = reached the target)", "(f − f_ref) / f_ref")}
+    for k, a in ax.items():
+        a.set_xscale("log"); a.set_yscale("log")
+        a.set_title(titles[k][0], fontsize=12)
+        a.set(xlabel="number of poses n", ylabel=titles[k][1])
+        a.grid(True, alpha=0.3)
+        a.legend(frameon=False, fontsize=8.5, ncol=2 if k in ("time", "mem", "gap") else 1)
+    ax["speed"].axhline(1, color="#888", lw=1)
+    fig.suptitle("Step 5 — how cost grows with size, all shapes (Gauss-Newton; LM behaves the same)",
+                 fontsize=14)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.savefig(ANALYSIS / "scaling_overview.png", dpi=115)
+    plt.close(fig)
+    head = list(rows[0])
+    md = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + \
+         ["| " + " | ".join(r[h] for h in head) + " |" for r in rows]
+    (ANALYSIS / "growth_exponents.md").write_text(
+        "Fitted power laws y ∝ n^k (least squares in log-log over all sizes)\n\n" + "\n".join(md) + "\n")
+    with (ANALYSIS / "growth_exponents.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=head); w.writeheader(); w.writerows(rows)
+    fig, a = plt.subplots(figsize=(19, 0.45 * len(rows) + 1.4))
+    a.axis("off")
+    tab = a.table(cellText=[[r[h] for h in head] for r in rows],
+                  colLabels=[h.replace(" ", "\n", 1) for h in head], loc="center", cellLoc="center")
+    tab.auto_set_font_size(False); tab.set_fontsize(11); tab.scale(1, 1.8)
+    for (i, j), cell in tab.get_celld().items():
+        cell.set_edgecolor("#d0d0d0")
+        if i == 0:
+            cell.set_facecolor("#f0f0f0"); cell.set_text_props(fontweight="bold"); cell.set_height(cell.get_height() * 1.5)
+        elif j == 0:
+            cell.set_text_props(color=SHAPE_COLORS[rows[i - 1]["shape"]], fontweight="bold")
+    a.set_title("Step 5 — growth with pose count n: fitted exponents y ∝ n^k", fontsize=13)
+    fig.savefig(ANALYSIS / "growth_exponents.png", dpi=140, bbox_inches="tight")
+    plt.close(fig)
+    return ANALYSIS / "scaling_overview.png"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tau", type=float, default=1e-4, help="relative accuracy target")
     a = ap.parse_args()
-    rows = classify(load_csv(DIR / "runs.csv"), a.tau)
+    latest = {}                       # a re-run (e.g. with a longer time limit) supersedes
+    for r in load_csv(DIR / "runs.csv"):   # an earlier attempt of the same run_id
+        latest[r["run_id"]] = r
+    rows = classify(list(latest.values()), a.tau)
     summary = summarize(rows)
     with (DIR / "summary.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0]))
@@ -320,6 +411,7 @@ def main() -> int:
         for out in (shape_figure(kind, rows, summary, a.tau, itimes), shape_table(kind, summary)):
             if out:
                 print("wrote", out)
+    print("wrote", overview(summary, itimes))
     print("wrote", DIR / "summary.csv")
     return 0
 

@@ -3,7 +3,7 @@ Step 2 — solver comparison sweep: the same nonlinear optimizer with a sparse D
 vs an iterative PCG linear solve, on identical objectives and identical (saved chordal) starts.
 
 Every run is its own process under the memory / time watchdog (watchdog.py). Results are
-appended to results/step2_scale/solvers/runs.csv; runs already there with status "ok" are
+appended to results/4_solver_comparison/runs.csv; runs already there with status "ok" are
 skipped, so the sweep can be resumed or extended (e.g. first small sizes, then larger).
 
 Configurations (--configs): GN-direct (the existing pipeline), LM-direct, GN-pcg, LM-pcg
@@ -13,7 +13,7 @@ preconditioner), GN-direct-METIS, LM-direct-METIS.
 Instances: shape x target size x seed. Extra seeds are generated only up to --seeds-max-n and
 timings are repeated --repeats times only up to --repeats-max-n (above: seed 0, one repeat).
 A missing chordal start for (shape, size, seed) is created first with init_one.py (also
-watched; its row goes to results/step2_scale/init/init.csv).
+watched; its row goes to results/2_chordal_init/init.csv).
 
 If a configuration is killed (out of memory / timeout) on a shape, its larger sizes on that
 shape are recorded as "skipped" without running.
@@ -39,7 +39,7 @@ from watchdog import run_watched  # noqa: E402
 
 SOLVE = REPO / "step2_scale" / "solve_one.py"
 INIT = REPO / "step2_scale" / "init_one.py"
-OUT = REPO / "results" / "step2_scale" / "solvers"
+OUT = REPO / "results" / "4_solver_comparison"
 DEFAULT_CONFIGS = ["GN-direct", "GN-pcg", "LM-direct", "LM-pcg"]
 FIELDS = ["run_id", "kind", "target_n", "seed", "repeat", "config", "status", "termination",
           "nonlinear", "linear", "linear_solver", "ordering", "preconditioner", "max_iter",
@@ -80,7 +80,7 @@ def ensure_init(kind, n, seed, a) -> str:
     row, status = run_watched(INIT, ["--kind", kind, "--n", str(n), "--seed", str(seed)],
                               a.mem_limit_gb * 1024, a.timeout_min * 60)
     row.setdefault("kind", kind); row.setdefault("target_n", n); row.setdefault("seed", seed)
-    ipath = REPO / "results" / "step2_scale" / "init" / "init.csv"
+    ipath = REPO / "results" / "2_chordal_init" / "init.csv"
     new = not ipath.exists()
     with ipath.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=INIT_FIELDS, extrasaction="ignore")

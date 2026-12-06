@@ -42,7 +42,7 @@ from bench_one import degree_stats, mem, termination  # noqa: E402
 from init_one import init_path, load_init  # noqa: E402
 from synthetic import make_synthetic  # noqa: E402
 
-OUT = REPO / "results" / "step2_scale" / "solvers"
+OUT = REPO / "results" / "4_solver_comparison"
 
 
 def config_name(a) -> str:

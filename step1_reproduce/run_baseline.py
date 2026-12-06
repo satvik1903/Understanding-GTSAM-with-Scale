@@ -25,7 +25,7 @@ pinned by the prior in every run, so no alignment is needed.
 Usage (from the repo root):
   python step1_reproduce/run_baseline.py                      # sphere, torus, grid
   python step1_reproduce/run_baseline.py --datasets sphere --repeats 3
-Outputs go to results/step1_reproduce/.
+Outputs go to step1_reproduce/results/.
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def main() -> int:
     ap.add_argument("--max-iter", type=int, default=100)
     ap.add_argument("--repeats", type=int, default=1, help="timed runs (median)")
     ap.add_argument("--pos-tol", type=float, default=0.1, help="position RMSE to count as correct")
-    ap.add_argument("--out", type=Path, default=REPO / "results" / "step1_reproduce")
+    ap.add_argument("--out", type=Path, default=REPO / "step1_reproduce" / "results")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
