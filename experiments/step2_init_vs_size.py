@@ -54,9 +54,9 @@ def load() -> list[dict]:
     rows = read_rows(OUT / "runs.csv")
     for r in rows:
         for k in ("n_poses", "iterations", "n_target"):
-            r[k] = int(float(r[k]))
+            r[k] = int(float(r[k] or -1))
         for k in ("t_total_s", "pos_rmse", "rot_err_deg", "final_cost", "init_pos_rmse"):
-            r[k] = float(r[k])
+            r[k] = float(r[k] or "nan")
         r["mem_peak_mb"] = float(r.get("mem_peak_mb") or "nan")
     return add_success(rows, ("kind", "n_target", "seed", "sigma_r"))
 

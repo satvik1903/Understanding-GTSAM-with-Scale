@@ -14,7 +14,7 @@ Runs:   odometry -> LM   (the best that odometry can do: GN from odometry always
 Success = final cost within 1 % of the lowest final cost on that graph (any run,
 including the reference).
 
-Part B: the torus failure from Lorena's Step 2 table (31,250 poses: chordal -> GN stopped
+Part B: the torus failure from Lorena's first Step 2 table (31,250 poses, old generator: chordal -> GN stopped
 after 1 iteration, error 101). Re-run that size with 5 seeds to see whether it is bad luck
 or a real limit.
 
@@ -59,7 +59,7 @@ def jobs() -> list[dict]:
 
 
 def torus_jobs() -> list[dict]:
-    return [dict(kind="torus", n=31250, seed=sd, start=st, opt=o)
+    return [dict(kind="torus", n=32000, seed=sd, start=st, opt=o)
             for sd in range(5) for st, o in [("chordal", "GN"), ("chordal", "LM"),
                                              ("truth", "GN")]]
 
@@ -68,9 +68,9 @@ def load(path: Path) -> list[dict]:
     rows = read_rows(path)
     for r in rows:
         for k in ("n_poses", "iterations", "n_target", "seed"):
-            r[k] = int(float(r[k]))
+            r[k] = int(float(r[k] or -1))
         for k in ("pos_rmse", "rot_err_deg", "final_cost", "init_rot_err_deg", "t_total_s"):
-            r[k] = float(r[k])
+            r[k] = float(r[k] or "nan")
         r["sigma_r"] = float(r["sigma_r"]) if r["sigma_r"] not in ("", "None") else None
     return add_success(rows, GRAPH)
 
@@ -152,7 +152,7 @@ def print_tables(rows: list[dict], trows: list[dict]) -> None:
                     cells.append(f"{np.mean(v):>8.0%}" if v else f"{'-':>8}")
                 print(f"  {s:<7g}" + "".join(cells))
     if trows:
-        print("\ntorus 31,250 poses (Lorena's failure case):")
+        print("\ntorus ~32,000 poses (Lorena's old failure case, new generator):")
         by = defaultdict(list)
         for r in trows:
             by[(r["start"], r["opt"])].append(r)

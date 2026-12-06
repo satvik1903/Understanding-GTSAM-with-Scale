@@ -112,7 +112,7 @@ def load(path: Path) -> list[dict]:
         r["drop"], r["seed"] = float(r["drop"]), int(float(r["seed"]))
         for k in ("pos_rmse", "rot_err_deg", "final_cost", "init_pos_rmse", "t_total_s",
                   "mem_peak_mb"):
-            r[k] = float(r[k])
+            r[k] = float(r[k] or "nan")
     return add_success(rows, ("kind", "n_target", "seed", "drop", "pattern"))
 
 

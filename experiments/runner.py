@@ -55,6 +55,21 @@ def _args(job: dict) -> list[str]:
     return out
 
 
+def timeout_row(job: dict, timeout: int) -> dict:
+    """A run that did not finish within `timeout` s: recorded (counts as a failure, is not
+    retried on resume). Unknown numbers are left empty."""
+    k = dict(zip(KEYS, _key_from_job(job)))
+    return {"kind": k["kind"], "n_target": job.get("n"), "seed": job.get("seed", 0),
+            "sigma_r": job.get("sigma_r"), "drop": float(job.get("drop", 0.0)),
+            "pattern": job.get("pattern", "random"), "start": job["start"], "opt": job["opt"],
+            "n_poses": "", "n_edges": "", "n_loops": "", "t_init_s": "", "t_opt_s": "",
+            "t_total_s": timeout, "iterations": -1, "status": f"timeout {timeout}s",
+            "mem_graph_mb": "", "mem_peak_mb": "", "mem_init_extra_mb": "",
+            "mem_solve_extra_mb": "", "init_cost": "", "final_cost": "nan",
+            "init_pos_rmse": "", "init_rot_err_deg": "", "pos_rmse": "nan",
+            "rot_err_deg": "nan", "accuracy_ref": ""}
+
+
 def read_rows(csv_path: Path) -> list[dict]:
     if not csv_path.exists():
         return []
@@ -79,7 +94,7 @@ def run_jobs(jobs: list[dict], csv_path: Path, workers: int = 6, timeout: int = 
             row = json.loads(p.stdout.strip().splitlines()[-1])
         except subprocess.TimeoutExpired:
             print(f"  TIMEOUT ({timeout}s) {job}", flush=True)
-            return
+            row = timeout_row(job, timeout)
         with _lock:
             new = not csv_path.exists()
             with csv_path.open("a", newline="") as f:
@@ -87,6 +102,8 @@ def run_jobs(jobs: list[dict], csv_path: Path, workers: int = 6, timeout: int = 
                 if new:
                     w.writeheader()
                 w.writerow(row)
+        if row["status"].startswith("timeout"):
+            return
         print(f"  {row['kind']:>6} n={row['n_poses']:>6} sr={row['sigma_r']} "
               f"drop={row['drop']:.2f}/{row['pattern']:<6} {row['start']:>8}->{row['opt']} "
               f"it={row['iterations']:>3} t={row['t_total_s']:7.2f}s "
