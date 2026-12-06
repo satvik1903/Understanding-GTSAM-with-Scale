@@ -22,3 +22,5 @@ results/**/*.html
 !results/step1_reproduce/viewer.html
 # Generated synthetic graphs
 data/synthetic/
+# Saved trajectories (regenerate with the experiments/ scripts)
+results/**/traj/

@@ -111,7 +111,7 @@ def main(name="sphere"):
 
     # --- shape gallery: rows = sizes, cols = start / odometry->LM / chordal->GN ---
     cols = [("odometry start", None), ("odometry -> LM", "odometry -> LM"),
-            ("odometry -> DL", "odometry -> DL"), ("chordal -> GN", "chordal (ours) -> GN")]
+            ("chordal -> GN", "chordal (ours) -> GN")]
     fig = plt.figure(figsize=(4 * len(cols), 3.6 * len(snapshots)))
     for r_i, (frac, ds, finals) in enumerate(snapshots):
         for c_i, (title, key) in enumerate(cols):

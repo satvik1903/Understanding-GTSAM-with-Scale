@@ -55,7 +55,7 @@ def optimize(ds, initial, method="GN", max_iters=MAX_ITERS):
 # (start, optimizer, max iterations)
 MAIN_RUNS = [("odometry", "GN", MAX_ITERS), ("chordal (ours)", "GN", MAX_ITERS),
              ("odometry", "LM", MAX_ITERS), ("chordal (ours)", "LM", MAX_ITERS),
-             ("odometry", "DL", MAX_ITERS), ("chordal (ours)", "DL", MAX_ITERS)]
+             ]   # Dogleg ("DL") dropped: it behaved like LM, only slower
 FULL_RUNS = MAIN_RUNS + [("chordal (ours)", "GN", 1),          # paper reports 1 iteration
                          ("chordal+1GN (GTSAM)", "GN", MAX_ITERS)]  # GTSAM's own init
 
@@ -114,9 +114,19 @@ def main(name="sphere"):
         w.writerows(rows)
     print(f"\nsaved: {out_csv}")
 
+    # --- best solution, the accuracy reference for experiments/ (never overwrite) -------
+    best_file = REPO / "step1_reproduce" / "results" / f"best_{name}.g2o"
+    if not best_file.exists():
+        best = min(finals, key=lambda k: ds.graph.error(finals[k]))
+        between = gtsam.NonlinearFactorGraph()
+        for k in range(ds.n_edges):                       # between factors, no prior
+            between.add(ds.graph.at(k))
+        gtsam.writeG2o(between, finals[best], str(best_file))
+        print(f"saved: {best_file}  (from {best})")
+
     # --- plots: every optimizer, from odometry and from our chordal start --------
     plot_list = [(f"{start} -> {m}", f"{m.lower()}_from_{tag}")
-                 for m in ("GN", "LM", "DL")
+                 for m in ("GN", "LM")
                  for start, tag in (("odometry", "odometry"), ("chordal (ours)", "chordal"))]
     for label, tag in plot_list:
         if label in finals:
