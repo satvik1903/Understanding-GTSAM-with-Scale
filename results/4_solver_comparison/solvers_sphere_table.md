@@ -1,0 +1,34 @@
+| poses n | configuration | nonlinear iterations | inner PCG iterations | construction time (s) | chordal init time (s) | optimization time (s) | total time (s) | time to target (s) | peak memory (GB) | final obj. / residual | gap to f_ref | reached target (runs) | outcome |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 499 | GN + direct (Cholesky) | 2 | — | 0.207 | 0.045 | 0.026 | 0.278 | 0.015 | 0.11 | 2.1886 | 1.1e-14 | 9/9 | converged |
+| 499 | GN + PCG (block-Jacobi) | 2 | 19 | 0.208 | 0.045 | 0.019 | 0.272 | 0.014 | 0.11 | 2.1886 | 6.7e-06 | 9/9 | converged |
+| 499 | LM + direct (Cholesky) | 2 | — | 0.208 | 0.045 | 0.027 | 0.282 | 0.016 | 0.11 | 2.1886 | 0.0e+00 | 9/9 | converged |
+| 499 | LM + PCG (block-Jacobi) | 2 | 19 | 0.212 | 0.045 | 0.020 | 0.276 | 0.014 | 0.11 | 2.1886 | 6.7e-06 | 9/9 | converged |
+| 999 | GN + direct (Cholesky) | 2 | — | 0.239 | 0.117 | 0.065 | 0.421 | 0.037 | 0.13 | 2.1560 | 4.6e-14 | 9/9 | converged |
+| 999 | GN + PCG (block-Jacobi) | 2 | 26 | 0.244 | 0.117 | 0.033 | 0.394 | 0.023 | 0.12 | 2.1560 | 5.0e-06 | 9/9 | converged |
+| 999 | LM + direct (Cholesky) | 2 | — | 0.242 | 0.117 | 0.070 | 0.425 | 0.039 | 0.13 | 2.1560 | 0.0e+00 | 9/9 | converged |
+| 999 | LM + PCG (block-Jacobi) | 2 | 26 | 0.240 | 0.117 | 0.036 | 0.393 | 0.024 | 0.12 | 2.1560 | 5.0e-06 | 9/9 | converged |
+| 1,999 | GN + direct (Cholesky) | 2 | — | 0.305 | 0.342 | 0.183 | 0.832 | 0.100 | 0.17 | 2.1696 | 0.0e+00 | 9/9 | converged |
+| 1,999 | GN + PCG (block-Jacobi) | 2 | 37 | 0.303 | 0.342 | 0.060 | 0.704 | 0.041 | 0.13 | 2.1696 | 2.9e-06 | 9/9 | converged |
+| 1,999 | LM + direct (Cholesky) | 2 | — | 0.303 | 0.342 | 0.190 | 0.836 | 0.103 | 0.18 | 2.1696 | 8.1e-14 | 9/9 | converged |
+| 1,999 | LM + PCG (block-Jacobi) | 2 | 37 | 0.303 | 0.342 | 0.065 | 0.708 | 0.043 | 0.14 | 2.1696 | 2.9e-06 | 9/9 | converged |
+| 4,000 | GN + direct (Cholesky) | 2 | — | 0.214 | 0.485 | 0.227 | 0.927 | 0.120 | 0.24 | 2.1739 | 0.0e+00 | 9/9 | converged |
+| 4,000 | GN + PCG (block-Jacobi) | 2 | 55 | 0.213 | 0.485 | 0.067 | 0.766 | 0.045 | 0.16 | 2.1739 | 1.9e-06 | 9/9 | converged |
+| 4,000 | LM + direct (Cholesky) | 2 | — | 0.216 | 0.485 | 0.235 | 0.935 | 0.124 | 0.24 | 2.1739 | 1.2e-12 | 9/9 | converged |
+| 4,000 | LM + PCG (block-Jacobi) | 2 | 55 | 0.213 | 0.485 | 0.072 | 0.769 | 0.047 | 0.17 | 2.1739 | 1.9e-06 | 9/9 | converged |
+| 8,000 | GN + direct (Cholesky) | 2 | — | 0.341 | 2.552 | 0.624 | 3.517 | 0.326 | 0.45 | 2.1859 | 0.0e+00 | 3/3 | converged |
+| 8,000 | GN + PCG (block-Jacobi) | 2 | 108 | 0.338 | 2.552 | 0.155 | 3.045 | 0.112 | 0.22 | 2.1859 | 2.7e-06 | 3/3 | converged |
+| 8,000 | LM + direct (Cholesky) | 2 | — | 0.336 | 2.552 | 0.633 | 3.520 | 0.331 | 0.46 | 2.1859 | 2.3e-11 | 3/3 | converged |
+| 8,000 | LM + PCG (block-Jacobi) | 2 | 108 | 0.339 | 2.552 | 0.171 | 3.058 | 0.119 | 0.24 | 2.1859 | 2.7e-06 | 3/3 | converged |
+| 16,000 | GN + direct (Cholesky) | 2 | — | 0.594 | 7.607 | 1.747 | 9.949 | 0.905 | 0.79 | 2.1843 | 0.0e+00 | 1/1 | converged |
+| 16,000 | GN + PCG (block-Jacobi) | 2 | 156 | 0.594 | 7.607 | 0.356 | 8.558 | 0.267 | 0.34 | 2.1843 | 2.7e-06 | 1/1 | converged |
+| 16,000 | LM + direct (Cholesky) | 2 | — | 0.586 | 7.607 | 1.781 | 9.975 | 0.926 | 0.80 | 2.1843 | 3.6e-10 | 1/1 | converged |
+| 16,000 | LM + PCG (block-Jacobi) | 2 | 156 | 0.597 | 7.607 | 0.398 | 8.602 | 0.289 | 0.37 | 2.1843 | 2.7e-06 | 1/1 | converged |
+| 32,000 | GN + direct (Cholesky) | 2 | — | 1.090 | 22.8 | 5.270 | 29.1 | 2.703 | 1.64 | 2.1781 | 0.0e+00 | 1/1 | converged |
+| 32,000 | GN + PCG (block-Jacobi) | 2 | 285 | 1.098 | 22.8 | 1.011 | 24.9 | 0.807 | 0.58 | 2.1781 | 3.1e-06 | 1/1 | converged |
+| 32,000 | LM + direct (Cholesky) | 2 | — | 1.093 | 22.8 | 5.340 | 29.2 | 2.765 | 1.69 | 2.1781 | 2.5e-07 | 1/1 | converged |
+| 32,000 | LM + PCG (block-Jacobi) | 2 | 283 | 1.078 | 22.8 | 1.036 | 24.9 | 0.805 | 0.64 | 2.1781 | 3.2e-06 | 1/1 | converged |
+| 64,000 | GN + direct (Cholesky) | 2 | — | 2.100 | 74.2 | 17.5 | 93.8 | 8.921 | 4.15 | 2.1785 | 0.0e+00 | 1/1 | converged |
+| 64,000 | GN + PCG (block-Jacobi) | 2 | 394 | 2.138 | 74.2 | 2.496 | 78.9 | 1.765 | 1.07 | 2.1785 | 2.8e-06 | 1/1 | converged |
+| 64,000 | LM + direct (Cholesky) | 2 | — | 2.133 | 74.2 | 17.5 | 93.8 | 9.030 | 4.23 | 2.1785 | 4.9e-07 | 1/1 | converged |
+| 64,000 | LM + PCG (block-Jacobi) | 2 | 393 | 2.109 | 74.2 | 2.573 | 78.9 | 1.785 | 1.19 | 2.1785 | 2.8e-06 | 1/1 | converged |

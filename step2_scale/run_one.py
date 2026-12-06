@@ -86,7 +86,7 @@ def main() -> int:
     else:
         full = load_dataset(args.dataset)
         ds = drop_loop_closures(full, args.drop, args.seed)
-        ref_file = REPO / "results" / "step1_reproduce" / f"best_{args.dataset}.g2o"
+        ref_file = REPO / "step1_reproduce" / "results" / f"best_{args.dataset}.g2o"
         _, ref = gtsam.readG2o(str(ref_file), True)
         ref_name = "full-graph solution (Step 1)"
     mem_graph = peak_rss_mb()
@@ -109,7 +109,7 @@ def main() -> int:
     init_pos_err, init_rot_err = errors(initial, ref, ds.n_poses)   # chordal start, before GN
     print(json.dumps({
         "mode": args.mode, "kind": args.kind, "dataset": args.dataset or ds.name,
-        "drop_frac": args.drop, "seed": args.seed, "optimizer": args.opt,
+        "target_n": args.n, "drop_frac": args.drop, "seed": args.seed, "optimizer": args.opt,
         "n_poses": ds.n_poses, "n_edges": ds.n_edges, "n_loop_closures": ds.n_loop_closures,
         "t_init_s": t_init, "t_opt_s": t_opt, "t_total_s": t_init + t_opt,
         "iterations": opt.iterations(),

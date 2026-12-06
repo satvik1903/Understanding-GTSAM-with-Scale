@@ -30,7 +30,7 @@ def positions(values, n):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", type=Path, default=REPO / "results" / "step2_scale")
+    ap.add_argument("--out", type=Path, default=REPO / "step2_scale" / "old_results")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 

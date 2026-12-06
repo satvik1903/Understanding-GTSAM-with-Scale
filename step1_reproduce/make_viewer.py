@@ -1,12 +1,12 @@
 """
-Interactive viewer for Step 1: writes results/step1_reproduce/viewer.html.
+Interactive viewer for Step 1: writes step1_reproduce/results/viewer.html.
 
 Two rotatable 3D panels side by side (pick dataset + run in each, e.g.
 "odometry -> LM" vs "chordal -> GN"), the stats of each run, and cost-vs-iteration
 curves for the selected dataset. Open the HTML file in a browser (needs internet
 for plotly.js from the CDN).
 
-Usage: python step1_reproduce/make_viewer.py [--results results/step1_reproduce]
+Usage: python step1_reproduce/make_viewer.py [--results step1_reproduce/results]
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def run_label(key: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", type=Path, default=REPO / "results" / "step1_reproduce")
+    ap.add_argument("--results", type=Path, default=REPO / "step1_reproduce" / "results")
     args = ap.parse_args()
     res = args.results
 

@@ -1,8 +1,9 @@
 """
 Step 2 — how does GTSAM + chordal initialization scale?
 
-  Approach 1 (grow)  : synthetic sphere, torus and cube, same shape made bigger and bigger
-                       (shared/synthetic.py DEFAULT_SIZES). Poses and loop closures grow together.
+  Approach 1 (grow)  : synthetic sphere, torus, cube at target sizes 500 ... 64000 poses
+                       (shared/synthetic.py TARGET_SIZES): same spacing, constraints per pose and
+                       noise, bigger shape. Actual pose counts are recorded (n_poses).
   Approach 2 (thin)  : benchmark datasets sphere-a, torus, cube with 0/15/25/50/75 % of their
                        loop closures removed at random (3 random seeds each).
 
@@ -31,7 +32,7 @@ sys.path.insert(0, str(REPO / "shared"))
 from synthetic import DEFAULT_SIZES  # noqa: E402
 
 WORKER = REPO / "step2_scale" / "run_one.py"
-OUT = REPO / "results" / "step2_scale"
+OUT = REPO / "step2_scale" / "old_results"
 
 
 def run(args: list[str]) -> dict:
@@ -78,7 +79,7 @@ def main() -> int:
             for n in DEFAULT_SIZES[kind]:
                 r = run(["--mode", "synthetic", "--kind", kind, "--n", str(n), "--opt", args.opt])
                 append(path, r)
-                print(f"[1] {kind:5s} n={r['n_poses']:6d} m={r['n_edges']:6d}  "
+                print(f"[1] {kind:6s} target {n:6d} n={r['n_poses']:6d} m={r['n_edges']:6d}  "
                       f"init {r['t_init_s']:7.2f}s  opt {r['t_opt_s']:7.2f}s  "
                       f"it {r['iterations']}  mem {r['mem_peak_mb']:7.0f} MB  "
                       f"pos err {r['pos_rmse']:.3f}", flush=True)

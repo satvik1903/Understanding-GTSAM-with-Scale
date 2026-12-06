@@ -1,0 +1,1 @@
+{"kind": "sphere", "target_n": 1000, "n_poses": 999, "n_factors": 3648, "history": [{"iteration": 0, "time_s": 0.0, "objective": 7850.533720155659}, {"iteration": 1, "time_s": 0.031702333013527095, "objective": 7842.512467986145}, {"iteration": 2, "time_s": 0.05837620794773102, "objective": 7842.51161752281}]}

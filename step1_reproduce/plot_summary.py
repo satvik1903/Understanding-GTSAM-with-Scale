@@ -1,5 +1,5 @@
 """
-Step 1 summary figures, written to results/step1_reproduce/:
+Step 1 summary figures, written to step1_reproduce/results/:
 
   step1_shapes.png  : paper Fig. 1 style: columns = datasets, rows = odometry (red),
                       GTSAM from odometry GN/LM/DL (magenta, local minima as in paper Fig. 4),
@@ -10,7 +10,7 @@ Step 1 summary figures, written to results/step1_reproduce/:
                       row 2: bar charts of final cost, iterations and time,
                              bars grouped by starting guess (odometry | chordal)
 
-Usage: python step1_reproduce/plot_summary.py [--results results/step1_reproduce]
+Usage: python step1_reproduce/plot_summary.py [--results step1_reproduce/results]
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def find(rows, ds, init, opt):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", type=Path, default=REPO / "results" / "step1_reproduce")
+    ap.add_argument("--results", type=Path, default=REPO / "step1_reproduce" / "results")
     args = ap.parse_args()
     res = args.results
     with (res / "baseline.csv").open() as f:

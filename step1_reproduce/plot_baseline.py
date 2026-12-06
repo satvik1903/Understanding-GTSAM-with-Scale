@@ -5,7 +5,7 @@ Plots for the baseline run (run step1_reproduce/run_baseline.py first).
                      chordal init, chordal -> LM  (3D trajectory, odometry chain order)
   convergence.png  : per dataset, cost vs iteration (log scale) for every init x optimizer
 
-Usage: python step1_reproduce/plot_baseline.py [--results results/step1_reproduce] [--opt LM]
+Usage: python step1_reproduce/plot_baseline.py [--results step1_reproduce/results] [--opt LM]
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def plot_convergence(results: Path, datasets: list[str]) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", type=Path, default=REPO / "results" / "step1_reproduce")
+    ap.add_argument("--results", type=Path, default=REPO / "step1_reproduce" / "results")
     ap.add_argument("--opt", default="LM", help="optimizer shown in trajectories.png")
     args = ap.parse_args()
     rows = load_rows(args.results)
