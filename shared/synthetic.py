@@ -2,27 +2,30 @@
 Synthetic 3D pose graphs with known ground truth, at any size (Step 2 and Step 3).
 
 Three families, built to copy the structure of the benchmark files sphere_bignoise_vertex3.g2o
-(sphere-a), torus3D.g2o and grid3D.g2o (Carlone et al., ICRA 2015) while letting us change size
-and noise:
+(sphere-a), torus3D.g2o and grid3D.g2o (Carlone et al., ICRA 2015). To change the number of
+poses n we keep the neighbour spacing, the constraints per pose and the measurement noise
+(approximately) constant, and make the shape bigger. Coordinates are never just multiplied
+and graphs are never duplicated: every size is one connected trajectory.
 
-  sphere: the robot spirals over a sphere from the north pole to the south pole. The reference is
-          sphere-a: 50 poses per ring x 44 rings = 2200 poses, radius ~99, step ~10. To change
-          size we SCALE THE WHOLE SHAPE by s = sqrt(n / 2200): 50 s poses per ring, 44 s rings,
-          radius 99 s, so the step length stays the same. As in sphere-a every pose i is linked
-          to the three poses i + ppr - 1, i + ppr, i + ppr + 1 on the next ring (probability 1).
+  sphere: one pole-to-pole spiral with CONSTANT step h = 7.9 and CONSTANT spacing between turns
+          d = 7.06 (sphere-a: radius 98.9, 2200 poses, ring spacing 7.06), so the surface is
+          sampled about uniformly. The radius grows with n: R = sqrt(n h d / 4 pi).
+          Loop closures: each pose to its (up to) 3 nearest earlier poses on the previous turn
+          (within 1.6 max(h, d)), found with a KD-tree; ~3 per pose as in sphere-a. Kept with
+          probability 1.
+  torus : the robot spirals around the tube. Reference torus3D.g2o: 100 poses per winding x 50
+          windings = 5000 poses, tube radius 1.2, ring radius 5.0 (R / r = 4.2). For n poses
+          both directions grow by s = sqrt(n / 5000) (100 s per winding, 50 s windings) and both
+          radii by the same factor, so R / r, the step (~0.075) and the spacing between windings
+          (~0.63) stay the same. Loop closures: pose i to the same spot on the next winding
+          (i + poses_per_turn), probability 0.81, plus the last winding back to the first.
+  cube  : serpentine walk through an L x L x L grid with unit steps (as in grid3D.g2o); the grid
+          grows along all three axes (n = L^3). Loop closures: grid neighbours that are not
+          consecutive in time, probability 0.96 (found by grid index lookup).
 
-  torus : the robot spirals around the tube of a torus. The reference torus is torus3D.g2o:
-          100 poses per winding x 50 windings = 5000 poses. To change size we SCALE THE
-          WHOLE SHAPE by s = sqrt(n / 5000): 100 s poses per winding and 50 s windings, with
-          the step length (1) and the spacing between windings (4) unchanged, so the torus is
-          the same shape, just bigger. Loop closures link pose i to the same spot on the next
-          winding (i + poses_per_turn) with probability 0.81, and the last winding back to the
-          first (closing the big loop).
-  cube  : serpentine walk through an L x L x L grid with unit steps (as in grid3D.g2o).
-          Loop closures link grid neighbours that are not consecutive in time, with
-          probability 0.96. Size = L^3.
-
-The loop-closure *pattern* and density are the same at every size, so only size changes.
+Gauge: every graph gets the same prior on pose 0 (sigma 1e-3, shared/preprocess.py).
+Target sizes 500 ... 64000 are rounded to the nearest feasible structured size; the actual n is
+what make_synthetic returns (Dataset.n_poses).
 
 Measurements: for each edge (i, j), z_ij = (T_i^-1 T_j) * Exp(noise), noise ~ N(0, diag(
 sigma_r^2 I3, sigma_t^2 I3)) in GTSAM's tangent order [rotation, translation].
@@ -37,7 +40,7 @@ Python:
     ds, truth = make_synthetic("torus", 2000, seed=0)     # Dataset + true gtsam.Values
 
 Command line (writes data/synthetic/<kind>_n<N>_s<seed>.g2o and ..._truth.g2o):
-    python shared/synthetic.py                       # default size sweep for both kinds
+    python shared/synthetic.py                       # default size sweep, all three kinds
     python shared/synthetic.py --kind cube --sizes 1000 8000 --sigma-r 0.1
 """
 from __future__ import annotations
@@ -53,14 +56,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from preprocess import Dataset, _prior_factor, data_dir  # noqa: E402
 
 REF_POSES_PER_TURN, REF_TURNS = 100, 50      # torus3D.g2o: 5000 poses
-REF_PPR, REF_RINGS, REF_RADIUS = 50, 44, 98.9  # sphere-a: 2200 poses
+REF_TUBE_R, REF_RING_R = 1.2, 5.0              # torus3D.g2o radii (measured on its solution)
+SPHERE_STEP, SPHERE_TURN_GAP = 7.9, 7.06       # sphere-a: 2200 poses on radius 98.9
+SPHERE_LOOPS_PER_POSE, SPHERE_LOOP_RADIUS = 3, 1.6
 SPHERE_LC_PROB = 1.0
 NOISE = {"sphere": (1 / np.sqrt(4000.0), 1.0), "torus": (0.05, 0.1), "cube": (0.05, 0.1)}
 TORUS_LC_PROB = 0.81
 CUBE_LC_PROB = 0.96
-DEFAULT_SIZES = {"sphere": [550, 1250, 2200, 4950, 8800, 19800, 26950],  # scale 0.5 ... 3.5
-                 "torus": [1250, 2450, 5000, 9800, 20000, 31250],    # scale 0.5 ... 2.5
-                 "cube": [512, 1000, 2197, 4096, 8000, 15625, 27000]}  # 8^3 ... 30^3
+# Each family starts at the size of its real benchmark file (the graphs of approach 2) and grows.
+TARGET_SIZES = [500, 1000, 2000, 4000, 8000, 16000, 32000, 64000]
+DEFAULT_SIZES = {"sphere": TARGET_SIZES, "torus": TARGET_SIZES, "cube": TARGET_SIZES}
 
 
 # ----------------------------------------------------------------------------
@@ -83,8 +88,8 @@ def torus_truth(n: int) -> tuple[list[gtsam.Pose3], list[tuple[int, int]], int]:
     ppt = max(8, round(REF_POSES_PER_TURN * s))   # poses per winding
     turns = max(3, round(REF_TURNS * s))          # windings
     n = ppt * turns
-    r = ppt / (2 * np.pi)                      # tube radius: unit step along the tube
-    R = 2.0 * r                                # major radius: same shape at every scale
+    r = REF_TUBE_R * ppt / REF_POSES_PER_TURN  # tube radius: same step length at every scale
+    R = REF_RING_R * ppt / REF_POSES_PER_TURN  # ring radius: same R / r as torus3D.g2o
     k = np.arange(n)
     v = 2 * np.pi * k / ppt                    # angle around the tube (fast)
     u = 2 * np.pi * k / n                      # angle around the main ring (slow)
@@ -100,21 +105,33 @@ def torus_truth(n: int) -> tuple[list[gtsam.Pose3], list[tuple[int, int]], int]:
 
 
 def sphere_truth(n: int) -> tuple[list[gtsam.Pose3], list[tuple[int, int]], int]:
-    """Same-shape pole-to-pole spiral on a sphere, ~n poses. Returns (poses, loop pairs, n)."""
-    s = np.sqrt(n / (REF_PPR * REF_RINGS))
-    ppr = max(8, round(REF_PPR * s))           # poses per ring
-    rings = max(3, round(REF_RINGS * s))
-    n = ppr * rings
-    radius = REF_RADIUS * ppr / REF_PPR        # same step length at every scale
-    k = np.arange(n)
-    theta = np.pi * (k / ppr + 0.5) / rings    # polar angle: north -> south (slow)
-    phi = 2 * np.pi * k / ppr                  # azimuth (fast)
-    normal = np.column_stack([np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi),
-                              np.cos(theta)])
-    pos = radius * normal
+    """Uniform pole-to-pole spiral, ~n poses, constant step and turn spacing.
+    Returns (poses, loop pairs, n)."""
+    from scipy.spatial import cKDTree
+    h, d = SPHERE_STEP, SPHERE_TURN_GAP
+    R = np.sqrt(n * h * d / (4 * np.pi))       # area / (h d) = n
+    c = d / (2 * np.pi * R)                    # d(theta)/d(phi): one turn = d / R in theta
+    theta, phi = d / (2 * R), 0.0
+    th, ph = [], []
+    while theta < np.pi - d / (2 * R):
+        th.append(theta); ph.append(phi)
+        dphi = h / (R * np.sqrt(np.sin(theta) ** 2 + c ** 2))   # arc length of the step = h
+        phi += dphi
+        theta += c * dphi
+    th, ph = np.array(th), np.array(ph)
+    n = len(th)
+    up = np.column_stack([np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)])
+    pos = R * up
     fwd = np.vstack([np.diff(pos, axis=0), pos[-1] - pos[-2]])
-    poses = [gtsam.Pose3(gtsam.Rot3(_frame(fwd[i], normal[i])), pos[i]) for i in range(n)]
-    pairs = [(i, i + ppr + d) for d in (-1, 0, 1) for i in range(n) if i + ppr + d < n]
+    poses = [gtsam.Pose3(gtsam.Rot3(_frame(fwd[i], up[i])), pos[i]) for i in range(n)]
+    # loop closures: up to 3 nearest EARLIER poses that are not the last two (previous turn)
+    tree = cKDTree(pos)
+    dist, idx = tree.query(pos, k=12, distance_upper_bound=SPHERE_LOOP_RADIUS * max(h, d))
+    pairs = []
+    for i in range(n):
+        near = [j for dj, j in zip(dist[i], idx[i]) if np.isfinite(dj) and j < i - 2]
+        pairs += [(j, i) for j in near[:SPHERE_LOOPS_PER_POSE]]
+    pairs.sort(key=lambda e: (e[1], e[0]))
     return poses, pairs, n
 
 
@@ -169,6 +186,14 @@ def make_synthetic(kind: str, n: int, seed: int = 0, sigma_r: float | None = Non
 
     rng = np.random.default_rng(seed)
     loops = [pq for pq in candidates if rng.random() < p]
+    return _build(f"{kind}_n{n}_s{seed}", truth, loops, sigma_r, sigma_t, rng, add_prior)
+
+
+def _build(name: str, truth: list[gtsam.Pose3], loops: list[tuple[int, int]], sigma_r: float,
+           sigma_t: float, rng: np.random.Generator, add_prior: bool
+           ) -> tuple[Dataset, gtsam.Values]:
+    """Noisy measurements for odometry (i, i+1) + the given loop closures; odometry init."""
+    n = len(truth)
     edges = [(i, i + 1) for i in range(n - 1)] + loops
     edges.sort(key=lambda e: (max(e), min(e)))            # time order
 
@@ -192,7 +217,6 @@ def make_synthetic(kind: str, n: int, seed: int = 0, sigma_r: float | None = Non
     if add_prior:
         graph.add(_prior_factor(3, truth[0]))
 
-    name = f"{kind}_n{n}_s{seed}"
     ds = Dataset(name=name, dim=3, path=Path(f"<synthetic:{name}>"), graph=graph,
                  initial=initial, n_poses=n, edges=edges, has_prior=add_prior)
     return ds, truth_values

@@ -1,7 +1,7 @@
 """
 Tables and plots for Step 2 (run step2_scale/run_scaling.py first).
 
-  results/step2_scale/approach1_plots.png  : grow the graph (same shape, bigger)
+  results/step2_scale/approach1_plots.png  : grow the graph (real-size map, travelled 1, 2, 3 ... times)
   results/step2_scale/approach1_table.png  + approach1_table.md
   results/step2_scale/approach2_plots.png  : remove loop closures from the same dataset
   results/step2_scale/approach2_table.png  + approach2_table.md
@@ -37,7 +37,12 @@ def ordered(names):
     return [k for k in ORDER if k in names] + sorted(names - set(ORDER))
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 BAD = "#c62828"
-FAIL_POS_ERR = 20.0   # synthetic: position RMSE above this vs ground truth = failed run
+FAIL_COST_RATIO = 1.5  # failed run: final cost > 1.5 x the expected optimum 3 (m - n + 1)
+
+
+def failed(r: dict) -> bool:
+    """Local minimum / divergence: GTSAM error far above its expected value at the optimum."""
+    return r["final_cost"] > FAIL_COST_RATIO * 3 * (r["n_edges"] - r["n_poses"] + 1)
 
 plt.rcParams.update({
     "font.size": 10, "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "text.color": TEXT,
@@ -93,7 +98,7 @@ def approach1() -> None:
     rows = load(RES / "approach1.csv")
     kinds = ordered(r["kind"] for r in rows)
     fig, axes = plt.subplots(2, 3, figsize=(17, 9.5))
-    fig.suptitle("Step 2, approach 1 — same shape, bigger graph: GTSAM chordal initialization "
+    fig.suptitle("Step 2, approach 1 — real-size map travelled 1, 2, 3 … times: GTSAM chordal initialization "
                  "+ Gauss-Newton  (✗ = failed: far from ground truth)", fontsize=13)
     (a_t, a_split, a_mem), (a_it, a_err, a_m) = axes
 
@@ -107,7 +112,7 @@ def approach1() -> None:
         mem = np.array([r["mem_peak_mb"] for r in rs]) / 1024
         it = np.array([r["iterations"] for r in rs])
         err = np.array([r["pos_rmse"] for r in rs])
-        fail = err > FAIL_POS_ERR
+        fail = np.array([failed(r) for r in rs])
         c, mk = COLORS[kind], MARKERS[kind]
         kw = dict(color=c, marker=mk, linewidth=2, markersize=7)
 
@@ -151,23 +156,23 @@ def approach1() -> None:
     fig.savefig(RES / "approach1_plots.png", dpi=130)
     plt.close(fig)
 
-    header = ["graph", "poses n", "edges m", "loops", "init (s)", "optimize (s)", "total (s)",
+    header = ["graph", "passes", "poses n", "edges m", "loops", "init (s)", "optimize (s)", "total (s)",
               "iterations", "peak mem (GB)", "pos. error", "rot. error (°)"]
     body, red = [], []
     for kind in kinds:
         for r in sorted((r for r in rows if r["kind"] == kind), key=lambda r: r["n_poses"]):
-            failed = r["pos_rmse"] > FAIL_POS_ERR
-            body.append([kind, f"{r['n_poses']:.0f}", f"{r['n_edges']:.0f}",
+            bad = failed(r)
+            body.append([kind, f"{r.get('passes', 1):.0f}", f"{r['n_poses']:.0f}", f"{r['n_edges']:.0f}",
                          f"{r['n_loop_closures']:.0f}", f"{r['t_init_s']:.2f}",
                          f"{r['t_opt_s']:.2f}", f"{r['t_total_s']:.2f}",
                          f"{r['iterations']:.0f}", f"{r['mem_peak_mb'] / 1024:.2f}",
-                         f"{r['pos_rmse']:.3g}" + (" ✗" if failed else ""),
+                         f"{r['pos_rmse']:.3g}" + (" ✗" if bad else ""),
                          f"{r['rot_err_deg']:.3g}"])
-            if failed:
-                red += [(len(body) - 1, 9), (len(body) - 1, 10)]
+            if bad:
+                red += [(len(body) - 1, 10), (len(body) - 1, 11)]
     save_table(header, body, RES / "approach1_table.png", RES / "approach1_table.md",
-               "Step 2, approach 1 — GTSAM chordal init + Gauss-Newton on synthetic graphs of "
-               "growing size (errors vs ground truth; ✗ = failed)", red)
+               "Step 2, approach 1 — GTSAM chordal init + Gauss-Newton, real-size map travelled "
+               "1, 2, 3 … times (errors vs ground truth; ✗ = failed: cost > 1.5× expected optimum)", red)
     print("wrote", RES / "approach1_plots.png", "and approach1_table.png/.md")
 
 
@@ -243,7 +248,7 @@ def chordal_figure(approach: str) -> None:
         groups = ordered(r["kind"] for r in rows)
         gkey, xkey, xlabel, colors = "kind", "n_poses", "number of poses n", COLORS
         title = ("Step 2, approach 1 — the chordal starting guess (gtsam.InitializePose3) as the "
-                 "graph grows (same shape, bigger)")
+                 "map is travelled 1, 2, 3 … times")
         out = RES / "approach1_chordal.png"
     else:
         rows = load(RES / "approach2.csv")

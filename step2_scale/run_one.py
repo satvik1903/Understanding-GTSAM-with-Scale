@@ -109,7 +109,7 @@ def main() -> int:
     init_pos_err, init_rot_err = errors(initial, ref, ds.n_poses)   # chordal start, before GN
     print(json.dumps({
         "mode": args.mode, "kind": args.kind, "dataset": args.dataset or ds.name,
-        "drop_frac": args.drop, "seed": args.seed, "optimizer": args.opt,
+        "target_n": args.n, "drop_frac": args.drop, "seed": args.seed, "optimizer": args.opt,
         "n_poses": ds.n_poses, "n_edges": ds.n_edges, "n_loop_closures": ds.n_loop_closures,
         "t_init_s": t_init, "t_opt_s": t_opt, "t_total_s": t_init + t_opt,
         "iterations": opt.iterations(),
