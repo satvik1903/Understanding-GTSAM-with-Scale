@@ -16,3 +16,9 @@ venv/
 .vscode/
 .idea/
 .ipynb_checkpoints/
+
+# Big interactive plots (~5 MB each): regenerate with the scripts instead
+results/**/*.html
+!results/step1_reproduce/viewer.html
+# Generated synthetic graphs
+data/synthetic/

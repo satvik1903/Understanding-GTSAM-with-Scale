@@ -1,3 +1,4 @@
 gtsam==4.3.0
 numpy>=1.26
 matplotlib>=3.6
+plotly>=5
